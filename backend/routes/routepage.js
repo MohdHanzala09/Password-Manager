@@ -10,43 +10,46 @@ dotenv.config();
 const client = new OAuth2Client(process.env.clientID);
 
 const router = express.Router();   
-const cookieSameSite = process.env.COOKIE_SAME_SITE || "lax";
-const cookieSecure = process.env.COOKIE_SECURE === "true";
+const isProduction = process.env.NODE_ENV === "production";
+const cookieSameSite = process.env.COOKIE_SAME_SITE || (isProduction ? "none" : "lax");
+const cookieSecure = process.env.COOKIE_SECURE
+    ? process.env.COOKIE_SECURE === "true"
+    : isProduction;
 
-router.post("/googleLogin", async (req,res) => {
-    const token = req.body.token;
-    if (!token) {
-    return res.status(400).json({ message: "Token is required" });
-  }
-    try {
-        const ticket = await client.verifyIdToken({
-            idToken:token,
-            audience:process.env.clientID,
-        })
-        const payload = ticket.getPayload();
-        if (!payload?.email) {
-            return res.status(401).json({ message: "Google account email is unavailable", success:false});
-        }
-        let user = await allUsers.findOne({ email: payload.email });
-        if (!user) {
-            user = await allUsers.create({
-                userName: payload.name || payload.email.split("@")[0],
-                email: payload.email,
-                password: await bcrypt.hash(payload.sub, 14),
-            });
-        }
-        const accessToken = jwt.sign({ email: user.email, id: user._id }, process.env.JWT_SECRET);
-        res.cookie("token", accessToken, {
-            httpOnly: true,
-            sameSite: cookieSameSite,
-            secure: cookieSecure,
-        });
-        return res.status(200).json({ message: "Login successful" ,success:true});
-    } catch (error) {
-        console.error("Error during Google login:", error);
-        return res.status(401).json({ message: "Google login unsuccessful" ,success:false});
-    }
-})
+// router.post("/googleLogin", async (req,res) => {
+//     const token = req.body.token;
+//     if (!token) {
+//     return res.status(400).json({ message: "Token is required" });
+//   }
+//     try {
+//         const ticket = await client.verifyIdToken({
+//             idToken:token,
+//             audience:process.env.clientID,
+//         })
+//         const payload = ticket.getPayload();
+//         if (!payload?.email) {
+//             return res.status(401).json({ message: "Google account email is unavailable", success:false});
+//         }
+//         let user = await allUsers.findOne({ email: payload.email });
+//         if (!user) {
+//             user = await allUsers.create({
+//                 userName: payload.name || payload.email.split("@")[0],
+//                 email: payload.email,
+//                 password: await bcrypt.hash(payload.sub, 14),
+//             });
+//         }
+//         const accessToken = jwt.sign({ email: user.email, id: user._id }, process.env.JWT_SECRET);
+//         res.cookie("token", accessToken, {
+//             httpOnly: true,
+//             sameSite: cookieSameSite,
+//             secure: cookieSecure,
+//         });
+//         return res.status(200).json({ message: "Login successful" ,success:true});
+//     } catch (error) {
+//         console.error("Error during Google login:", error);
+//         return res.status(401).json({ message: "Google login unsuccessful" ,success:false});
+//     }
+// })
 
 router.post("/login", async (req, res) => { 
     try {

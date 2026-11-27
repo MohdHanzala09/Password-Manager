@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-The API listens on port `5000` by default. For local frontend development, the
+The API listens on port `3000` by default. For local frontend development, the
 example CORS origin (`http://localhost:5173`) is already configured. Set
 `clientID` if you use Google sign-in.
 
@@ -40,7 +40,7 @@ npm run dev
 ```
 
 Vite serves the frontend at `http://localhost:5173`. `VITE_API_URL` should be
-the API base URL; it defaults to `http://localhost:5000`. Set
+the API base URL; it defaults to `http://localhost:3000`. Set
 `VITE_GOOGLE_CLIENT_ID` to the same OAuth client ID as the backend's `clientID`
 to enable Google sign-in.
 

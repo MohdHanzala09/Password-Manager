@@ -8,12 +8,13 @@ dotenv.config();
 const frontendOrigin = (
     process.env.FRONTEND_ORIGIN || "https://password-manager-six-eta.vercel.app"
 ).replace(/\/+$/, "");
+const frontendOrigins = [...new Set([frontendOrigin, "http://localhost:5173"])];
 
 app.use(cors({
-    origin: frontendOrigin,
+    origin: frontendOrigins,
     credentials: true,
 }));
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(cookieParser());   
 app.use(router);
